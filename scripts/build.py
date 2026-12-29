@@ -176,9 +176,9 @@ def build(source, pattern):
     add_features(font, fea)
     font["COLR"] = buildCOLR(layers, version=0, glyphMap=font.getReverseGlyphMap())
     for family, first, second in (("Swift Sans", LIGHT, DARK), ("Swift Sans Dark", DARK, LIGHT)):
-        # CPAL type flags: 1 = for light backgrounds, 2 = for dark backgrounds
-        font["CPAL"] = buildCPAL([rgba(first), rgba(second)],
-                                 paletteTypes=[1, 2] if first is LIGHT else [2, 1])
+        # No light/dark type flags: with them Core Text follows the system appearance, not the
+        # background, and draws Swift Sans in dark colours on white when macOS is in dark mode.
+        font["CPAL"] = buildCPAL([rgba(first), rgba(second)])
         if family.endswith("Dark"):
             for rec in font["name"].names:
                 if rec.nameID in (1, 3, 4, 6, 16, 25):

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Swift Sans social preview</title>
+<style>
+@font-face { font-family: "Swift Sans"; src: url("../fonts/woff2/SwiftSans[wght].woff2"); font-weight: 100 800; }
+@font-face { font-family: "JetBrains Mono"; src: url("../vendor/JetBrainsMono/JetBrainsMono[wght].ttf"); font-weight: 100 800; }
+@font-palette-values --dark { font-family: "Swift Sans"; base-palette: 1; }
+* { box-sizing: border-box; margin: 0 }
+body { width: 1280px; height: 640px; overflow: hidden; background: #0d1117; color: #dfe3e8; font-family: "Swift Sans"; font-palette: --dark }
+header { height: 264px; padding: 62px 64px 0 }
+h1 { font-size: 82px; line-height: 1; font-weight: 800; white-space: pre }
+header p { margin-top: 30px; font-size: 32px; line-height: 1; white-space: pre }
+main { display: grid; grid-template-columns: 1fr 1fr; height: 376px }
+section { padding: 44px 0 0 64px }
+section:first-child { background: #e9ebee; color: #1f2328; font-family: "JetBrains Mono" }
+section:last-child { background: #161c25; padding-left: 48px }
+h2 { font: 500 22px/1 "JetBrains Mono"; opacity: .6; margin-bottom: 30px }
+pre { font-family: inherit; font-size: 32px; line-height: 1.5; font-weight: 600 }
+</style>
+<body>
+<header>
+<h1>let font = "Swift Sans"</h1>
+<p>// Syntax highlighting built into the font</p>
+</header>
+<main>
+<section><h2>JetBrains Mono</h2><pre></pre></section>
+<section><h2>Swift Sans</h2><pre></pre></section>
+</main>
+<script>
+// The same plain text on both sides: only font-family differs.
+for (const pre of document.querySelectorAll("pre")) pre.textContent = String.raw`@Test func greet() {
+    let name = "Taylor"
+    print("Hi, \(name)!")
+    #expect(name.count >= 6)
+}`
+</script>

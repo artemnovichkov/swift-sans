@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from fontTools.ttLib import TTFont
 
 sys.path.insert(0, str(Path(__file__).parent))
 from tokens import ROOT, Tokenizer
@@ -53,6 +54,12 @@ def test_every_file_behaves_the_same(path):
     other = Tokenizer(path)
     for line in CASES:
         assert other.categories(line) == font.categories(line), line
+
+
+@pytest.mark.parametrize("path", FONTS, ids=lambda p: p.name)
+def test_palettes_have_no_appearance_flags(path):
+    # Core Text would pick a palette by the system appearance and ignore the family
+    assert not any(getattr(TTFont(path)["CPAL"], "paletteTypes", []))
 
 
 def test_every_keyword_of_the_grammar_is_classified():
