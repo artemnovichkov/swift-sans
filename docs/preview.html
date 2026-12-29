@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Swift Sans preview</title>
+<style>
+@font-face { font-family: "Swift Sans"; src: url("../fonts/woff2/SwiftSans[wght].woff2"); font-weight: 100 800; }
+@font-palette-values --dark { font-family: "Swift Sans"; base-palette: 1; }
+* { box-sizing: border-box; margin: 0 }
+body { width: 1200px; padding: 44px; background: #fff; font-family: "Swift Sans"; color: #1f2328 }
+.dark { background: #0d1117; color: #dfe3e8; font-palette: --dark }
+header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 30px }
+h1 { font-size: 54px; font-weight: 800; letter-spacing: 0 }
+header p { font-size: 17px; opacity: .65 }
+pre { font: 500 19px/1.58 "Swift Sans"; font-palette: inherit; white-space: pre }
+</style>
+<body>
+<header><h1>let font = "Swift Sans"</h1></header>
+<pre></pre>
+<script>
+if (location.hash === "#dark") document.body.className = "dark"
+// Plain text in a single <pre>: no spans, no classes, no highlighter.
+document.querySelector("pre").textContent = String.raw`import SwiftUI
+
+// MARK: - Weather
+@MainActor
+public struct Forecast<Source: WeatherSource>: ~Copyable {
+    let source: Source
+    private(set) var week: [7 of Day]
+    let pattern = /(\d+)\s*°[CF]/
+
+    nonisolated(nonsending) func load(for city: String) async throws(APIError) -> [Day] {
+        guard let days = try await source.days(in: city), !days.isEmpty else { return [] }
+        print("Loaded \(days.count) days for \(city.uppercased())\n")
+        return days.filter { $0.high >= 18.5 && $0.wind != nil }   /* only /* nice */ ones */
+    }
+}
+
+#if canImport(UIKit) && swift(>=6.4)
+@available(anyAppleOS 27, *)
+#Preview { ForecastView(model: .init(source: #"C:\raw"#, limit: 0xFF)) }
+#endif`
+</script>
