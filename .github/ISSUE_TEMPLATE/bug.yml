@@ -1,0 +1,30 @@
+name: Wrong highlighting
+description: Swift code gets the wrong colours
+body:
+  - type: textarea
+    id: code
+    attributes:
+      label: Swift code
+      description: The shortest line that shows the problem
+      render: swift
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is wrong
+      placeholder: "`section` is coloured as a keyword, but here it is a variable"
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App and system
+      placeholder: Safari 27, macOS 27.3
+  - type: checkboxes
+    id: limits
+    attributes:
+      label: Known limits
+      options:
+        - label: It is not listed in [What it cannot do](https://github.com/artemnovichkov/swift-sans#what-it-cannot-do)
+          required: true
