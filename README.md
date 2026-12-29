@@ -48,9 +48,9 @@ Any colour can be changed with `override-colors`. Everything else, such as varia
 | 4 | numbers | 10 | members |
 | 5 | comments | | |
 
-**On the desktop**, install files from [`fonts/ttf`](fonts/ttf): either the variable ones (`[wght]`) or the static ones, not both, because they share names. Most apps cannot switch palettes, so there are two families: **Swift Sans** for light backgrounds and **Swift Sans Dark** for dark ones. The app has to support both colour glyphs (`COLR`) and contextual alternates (`calt`). HarfBuzz, Chromium, WebKit and Core Text (macOS 27) have been tested so far; reports about Keynote, iPhone and others are welcome.
+**On the desktop**, install files from [`fonts/ttf`](fonts/ttf): either the variable ones (`[wght]`) or the static ones, not both, because they share names. Most apps cannot switch palettes, so there are two families: **Swift Sans** for light backgrounds and **Swift Sans Dark** for dark ones. The app has to support both colour glyphs (`COLR`) and contextual alternates (`calt`). HarfBuzz, Chromium, WebKit (also Safari on iOS 27, in the simulator) and Core Text (macOS 27) have been tested so far; reports about Keynote and others are welcome.
 
-**In an iOS or macOS app**, add the files to `UIAppFonts` (`ATSApplicationFontsPath` on macOS) and pick a family by colour scheme. `Text` is tested on macOS 27; iOS is not tested yet.
+**In an iOS or macOS app**, add the files to `UIAppFonts` (`ATSApplicationFontsPath` on macOS) and pick a family by colour scheme. `Text` is tested on macOS 27; iOS apps are not tested yet.
 
 ```swift
 Text(code)

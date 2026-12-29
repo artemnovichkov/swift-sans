@@ -53,7 +53,7 @@ jobs:
 
   # The demo page: https://artemnovichkov.github.io/swift-sans/
   pages:
-    needs: test
+    needs: [test, release]   # the page links to the released zip
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:

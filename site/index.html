@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d1117'/><path d='M9 24 14 8M18 24 23 8' stroke='%23fc5fa3' stroke-width='3.4' stroke-linecap='round'/></svg>">
 <link rel="preload" href="fonts/SwiftSans.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"</script>
 <style>
 @font-face { font-family: "Swift Sans"; src: url("fonts/SwiftSans.woff2") format("woff2"); font-weight: 100 800; font-display: swap }
 @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; font-display: swap }
@@ -34,12 +35,12 @@
 
 :root {
   color-scheme: light;
-  --bg: #fff; --panel: #f4f5f7; --text: #1f2328; --soft: #59636e; --line: #d5d9df; --accent: #9b2393;
+  --bg: #fff; --panel: #f4f5f7; --text: #1f2328; --soft: #59636e; --line: #d5d9df; --accent: #9b2393; --on-accent: #fff;
   --colours: --default-light;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d1117; --panel: #161c25; --text: #dfe3e8; --soft: #929da9; --line: #2b3440; --accent: #fc5fa3;
+  --bg: #0d1117; --panel: #161c25; --text: #dfe3e8; --soft: #929da9; --line: #2b3440; --accent: #fc5fa3; --on-accent: #0d1117;
   --colours: --default-dark;
 }
 :root[data-colours="github"] { --colours: --github-light }
@@ -48,7 +49,7 @@
 * { box-sizing: border-box; margin: 0 }
 body {
   background: var(--bg); color: var(--text);
-  font: 400 16px/1.6 "Swift Sans", ui-monospace, monospace;
+  font: 450 16px/1.6 "Swift Sans", ui-monospace, monospace;
   /* Prose uses the same font with its highlighting off. */
   font-variant-ligatures: no-contextual; font-feature-settings: "calt" 0;
   -webkit-text-size-adjust: 100%;
@@ -57,83 +58,170 @@ body {
 .swift { font-variant-ligatures: normal; font-feature-settings: normal; font-palette: var(--colours) }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px }
 
-header { padding: clamp(36px, 7vw, 80px) 0 clamp(24px, 4vw, 40px) }
+nav { display: flex; align-items: center; gap: 8px 28px; padding: 16px 0; font-size: 14px }
+nav a { text-decoration: none; color: var(--soft) }
+.theme { margin-left: auto; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: none; color: inherit; cursor: pointer; display: grid; place-items: center }
+.theme:hover { border-color: var(--accent); color: var(--accent) }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+header { padding: clamp(20px, 4vw, 44px) 0 clamp(24px, 4vw, 40px) }
 h1 { font-size: min(calc((100vw - 48px) / 13.9), 76px); line-height: 1.1; font-weight: 800; white-space: pre }
-header p { margin-top: clamp(14px, 2vw, 24px); max-width: 62ch; font-size: clamp(16px, 1.7vw, 19px); color: var(--soft); text-wrap: pretty }
-header p strong { color: var(--text); font-weight: 600 }
+.intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; margin-top: clamp(14px, 2vw, 24px) }
+.intro > p { flex: 1 1 440px; max-width: 58ch; font-size: clamp(16px, 1.6vw, 18px); color: var(--soft); text-wrap: pretty }
+.intro strong { color: var(--text); font-weight: 650 }
+.get { display: grid; gap: 10px }
+.get p { font-size: 14px; color: var(--soft) }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px }
+.buttons a { padding: 11px 20px; border: 1px solid var(--line); border-radius: 10px; font-weight: 650; text-decoration: none }
+.buttons a:hover { border-color: var(--accent) }
+.buttons a.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.buttons a.main:hover { background: color-mix(in srgb, var(--accent) 86%, var(--text)) }
 
 .editor { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden }
 .editor:focus-within { border-color: var(--accent) }
-.bar { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 14px }
 .group { display: flex; align-items: center; gap: 2px }
-.name { margin-right: 8px; color: var(--soft) }
-.bar label.opt { position: relative; cursor: pointer }
-.bar label.opt input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
-.bar label.opt span { display: block; padding: 5px 9px; border-radius: 7px; white-space: nowrap }
-.bar label.opt:hover span { background: color-mix(in srgb, var(--text) 7%, transparent) }
-.bar label.opt input:checked + span { background: var(--text); color: var(--bg) }
-.bar label.opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px }
-.weight { display: flex; align-items: center; gap: 10px; color: var(--soft) }
-.weight input { width: 110px; accent-color: var(--accent) }
-textarea {
-  display: block; width: 100%; min-height: 25.5em; padding: 20px 22px 24px; border: 0; outline: 0; resize: vertical;
-  background: none; color: inherit; caret-color: var(--accent);
-  font-family: "Swift Sans", ui-monospace, monospace; font-size: 17px; line-height: 1.6; font-weight: var(--weight, 450);
-  white-space: pre; overflow: auto; tab-size: 4; field-sizing: content;
+.tabs { margin-right: auto }
+.opt { position: relative; cursor: pointer }
+.opt input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.opt span { display: block; white-space: nowrap; color: var(--soft) }
+.opt:hover span, .opt input:checked + span { color: var(--text) }
+.opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 7px }
+.tabs span { padding: 13px 10px 11px; border-bottom: 2px solid transparent }
+.tabs input:checked + span { border-color: var(--accent); font-weight: 650 }
+.pick span { padding: 5px 10px; border-radius: 7px }
+.pick input:checked + span { background: color-mix(in srgb, var(--text) 11%, transparent) }
+.weight { display: flex; align-items: center; gap: 10px; color: var(--soft); padding: 8px 0 }
+.weight input { width: 104px; accent-color: var(--accent) }
+
+/* The text box, with the same text in an ordinary font on top of its right part. */
+.stage { --split: 1; --at: calc(16px + (100% - 32px) * var(--split)); position: relative }
+textarea, .plain pre {
+  display: block; width: 100%; padding: 20px 36px 24px 22px; border: 0; border-radius: 0; background: none; color: inherit;
+  font-size: 17px; line-height: 1.6; font-weight: var(--weight, 450); white-space: pre; tab-size: 4;
 }
-textarea.plain { font-family: "JetBrains Mono", ui-monospace, monospace }
-.note { margin-top: 12px; font-size: 14px; color: var(--soft) }
+textarea {
+  min-height: 25.5em; outline: 0; resize: vertical; overflow: auto; field-sizing: content; caret-color: var(--accent);
+  font-family: "Swift Sans", ui-monospace, monospace;
+}
+.plain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--panel); clip-path: inset(0 0 0 var(--at)) }
+.plain pre { width: max-content; overflow: visible; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-ligatures: normal; font-feature-settings: normal }
+.stage::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--at) - 1px); width: 2px; background: var(--accent); pointer-events: none }
+.stage.whole .plain, .stage.whole::after { display: none }
+.split { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; pointer-events: none; outline: 0; touch-action: pan-y }
+.split::-webkit-slider-runnable-track { background: none }
+.split::-moz-range-track { background: none }
+.split::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--grip) center / 18px no-repeat var(--accent); cursor: ew-resize }
+.split::-moz-range-thumb { pointer-events: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--grip) center / 18px no-repeat var(--accent); cursor: ew-resize }
+.split:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--text); outline-offset: 2px }
+.split:focus-visible::-moz-range-thumb { outline: 2px solid var(--text); outline-offset: 2px }
+:root { --grip: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 5 2 9l4 4M12 5l4 4-4 4'/></svg>") }
+:root[data-theme="dark"] { --grip: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%230d1117' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 5 2 9l4 4M12 5l4 4-4 4'/></svg>") }
+.sides { display: flex; justify-content: space-between; border-top: 1px solid var(--line); font-size: 14px }
+.sides button { padding: 10px 16px; border: 0; background: none; color: var(--soft); font: inherit; cursor: pointer }
+.sides button:hover { color: var(--accent) }
+
+/* One copy of the line per state. The lit character is the twin the font picked. */
+.twins { --n: 23; margin-top: 32px; padding: 26px 28px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel) }
+.lane { display: grid; grid-template-columns: 1fr auto; align-items: center }
+.lane > span { font-size: 14px; color: var(--soft) }
+.line { position: relative; display: grid; font-size: clamp(30px, 4.6vw, 54px); line-height: 1.4; white-space: pre }
+.line > * { grid-area: 1 / 1; font-style: normal; font-weight: 700 }
+.line i { font-weight: 400; color: color-mix(in srgb, var(--text) 17%, transparent) }
+.line b { clip-path: inset(0 calc((23 - var(--n)) * 1ch) 0 0) }
+.line::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc((var(--n) - 1) * 1ch); width: 1ch; background: color-mix(in srgb, var(--accent) 20%, transparent) }
+.lane.result { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
+.lane.result > span { color: var(--text); font-weight: 650 }
+.step { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 8px }
+.step p { min-height: 3.2em; font-size: 15px; padding-right: 32px; align-content: center }
+.step input { width: 23ch; height: 40px; margin: 0; background: none; appearance: none; cursor: pointer; font: inherit; font-size: clamp(30px, 4.6vw, 54px) }
+.step input::-webkit-slider-runnable-track { height: 2px; background: var(--line) }
+.step input::-moz-range-track { height: 2px; background: var(--line) }
+.step input::-webkit-slider-thumb { appearance: none; width: 1ch; height: 22px; margin-top: -10px; border: 0; border-radius: 6px; background: var(--accent) }
+.step input::-moz-range-thumb { width: 1ch; height: 22px; border: 0; border-radius: 6px; background: var(--accent) }
+.step input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px }
 
 main section { padding-top: clamp(48px, 7vw, 84px) }
 h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.25; font-weight: 700; margin-bottom: 14px }
 section p { max-width: 68ch; text-wrap: pretty }
 section p + p { margin-top: 12px }
-.use { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px 40px; margin-top: 22px }
-h3 { font-size: 16px; font-weight: 600; margin-bottom: 10px }
+.use, .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px 40px; margin-top: 22px }
+.use > div, .limits > div { min-width: 0 }
+.use h3:not(:first-child) { margin-top: 28px }
+h3 { font-size: 16px; font-weight: 650; margin-bottom: 10px }
 pre, code { font-family: inherit }
-pre { padding: 16px 18px; border-radius: 10px; background: var(--panel); font-size: 14px; overflow-x: auto; tab-size: 2 }
+pre { padding: 16px 18px; border-radius: 10px; background: var(--panel); font-size: 14px; overflow-x: auto; tab-size: 4 }
+.sample { position: relative }
+.copy { position: absolute; bottom: calc(100% + 6px); right: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; background: none; color: var(--soft); font: inherit; font-size: 13px; cursor: pointer }
+.copy:hover { border-color: var(--accent); color: var(--text) }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px 40px }
+.two p { margin: 0 }
+.limits p { margin-top: 10px; font-size: 15px; color: var(--soft) }
+.limits + p { margin-top: 24px }
 a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px }
 a:hover { color: var(--accent) }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px }
-.links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 22px; font-weight: 600 }
 footer { margin-top: clamp(48px, 7vw, 84px); padding: 22px 0 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft) }
+@media (max-width: 860px) {
+  .twins { padding: 18px 16px }
+  .lane, .step { grid-template-columns: auto; justify-content: start }
+  .lane + .lane { margin-top: 6px }
+  .line, .step input { font-size: min(calc((100vw - 82px) / 13.9), 46px) }
+  .step { margin-top: 4px }
+  .step p { order: 1; padding: 0; align-content: start }
+}
 @media (max-width: 600px) {
   .wrap { padding: 0 16px }
+  nav { gap: 8px 20px; padding: 12px 0 }
   h1 { font-size: calc((100vw - 32px) / 13.9) }
-  textarea { font-size: 16px; padding: 16px }   /* smaller text makes iOS zoom in on focus */
-  .bar { padding: 12px }
+  .step p { min-height: 4.8em }
+  .get, .buttons { width: 100% }
+  .buttons a { flex: 1; text-align: center }
+  textarea, .plain pre { font-size: 16px; padding: 16px 36px 16px 16px }   /* smaller text makes iOS zoom in on focus */
+  .bar { padding: 0 6px }
+  .tabs { width: 100%; border-bottom: 1px solid var(--line); margin: 0 -6px; padding: 0 6px; width: calc(100% + 12px) }
+  .weight { margin-left: auto; padding-right: 8px }
+  .weight input { width: 84px }
 }
 </style>
 </head>
 <body>
 <div class="wrap">
+<nav aria-label="Page">
+  <a href="#how">How it works</a>
+  <a href="#use">Use it</a>
+  <a href="#limits">Limits</a>
+  <button class="theme" id="theme" type="button" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 2a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
+</nav>
 <header>
   <h1 class="swift">let font = "Swift Sans"</h1>
-  <p><strong>The highlighter is inside the font.</strong> Below is an ordinary text box, and there is no highlighter on this page. Type some Swift.</p>
+  <div class="intro">
+    <p><strong>The highlighter is inside the font.</strong> Below is an ordinary text box, and there is no highlighter on this page. Drag the handle to compare it with a normal font, or type some Swift.</p>
+    <div class="get">
+      <div class="buttons">
+        <a class="main" href="https://github.com/artemnovichkov/swift-sans/releases/latest">Download</a>
+        <a href="https://github.com/artemnovichkov/swift-sans">GitHub</a>
+      </div>
+      <p>Version <!--version-->, free and open source</p>
+    </div>
+  </div>
 </header>
 
 <main>
   <div class="editor">
     <div class="bar">
-      <div class="group" role="radiogroup" aria-label="Font"><span class="name">Font</span>
-        <label class="opt"><input type="radio" name="font" value="" checked><span>Swift Sans</span></label>
-        <label class="opt"><input type="radio" name="font" value="plain"><span>JetBrains Mono</span></label>
-      </div>
-      <div class="group" role="radiogroup" aria-label="Code"><span class="name">Code</span>
+      <div class="group tabs" role="radiogroup" aria-label="Code">
         <label class="opt"><input type="radio" name="sample" value="view" checked><span>SwiftUI</span></label>
         <label class="opt"><input type="radio" name="sample" value="actor"><span>Concurrency</span></label>
         <label class="opt"><input type="radio" name="sample" value="text"><span>Strings</span></label>
       </div>
-      <div class="group" role="radiogroup" aria-label="Colours"><span class="name">Colours</span>
+      <div class="group pick" role="radiogroup" aria-label="Colours">
         <label class="opt"><input type="radio" name="colours" value="" checked><span>Default</span></label>
         <label class="opt"><input type="radio" name="colours" value="github"><span>GitHub</span></label>
       </div>
-      <div class="group" role="radiogroup" aria-label="Theme"><span class="name">Theme</span>
-        <label class="opt"><input type="radio" name="theme" value="light" checked><span>Light</span></label>
-        <label class="opt"><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-      </div>
       <label class="weight">Weight <input type="range" id="weight" min="100" max="800" step="10" value="450"></label>
     </div>
+    <div class="stage" id="stage">
     <textarea class="swift" id="code" aria-label="Swift code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">import SwiftUI
 
 // MARK: - Counter
@@ -150,16 +238,36 @@ struct CounterView: View {
 }
 
 #Preview { CounterView() }</textarea>
+      <div class="plain" aria-hidden="true"><pre id="plain"></pre></div>
+      <input class="split" id="split" type="range" min="0" max="100" step="0.1" value="100" aria-label="Part of the code shown in Swift Sans">
+    </div>
+    <div class="sides">
+      <button type="button" data-split="100">Swift Sans</button>
+      <button type="button" data-split="0">JetBrains Mono</button>
+    </div>
   </div>
-  <p class="note">The font sees one line at a time, so multi-line strings and comments lose their colour after the first line.</p>
-
-  <section>
+  <section id="how">
     <h2>How a font can do that</h2>
-    <p>Fonts can swap one glyph for another depending on its neighbours. That is how ligatures work. Swift Sans uses the same rules to keep track of where it is: every character has invisible twins that mean “inside a string”, “inside a comment”, “two parentheses deep”. Each one is chosen by looking at the previous one, then swapped for a coloured glyph.</p>
-    <p>It knows every keyword of Swift 6.4, and tells <code class="swift">open class</code> from <code class="swift">open(file)</code>.</p>
+    <div class="two">
+      <p>Fonts can swap one glyph for another depending on its neighbours. That is how ligatures work. Swift Sans gives every character invisible twins, one for each place it can be in. Going left to right, it looks at which twin the previous character became and picks the next one.</p>
+      <p>Then the twins turn into coloured glyphs, and more rules find words in the code that is left. They know every keyword of Swift 6.4, and tell <code class="swift">open class</code> from <code class="swift">open(file)</code>.</p>
+    </div>
+    <div class="twins" id="twins">
+      <div role="img" aria-label="The line &quot;Hi, \(name)!&quot; // &quot;bye&quot; repeated once per state: code, string, code inside an interpolation, comment. Each character is lit in one of them.">
+      <div class="lane"><span>code</span><div class="line"><i>"Hi, \(name)!" // "bye"</i><b>             "         </b></div></div>
+      <div class="lane"><span>string</span><div class="line"><i>"Hi, \(name)!" // "bye"</i><b>"Hi, \     )!          </b></div></div>
+      <div class="lane"><span>code inside \( )</span><div class="line"><i>"Hi, \(name)!" // "bye"</i><b>      (name            </b></div></div>
+      <div class="lane"><span>comment</span><div class="line"><i>"Hi, \(name)!" // "bye"</i><b>               // "bye"</b></div></div>
+      <div class="lane result"><span>what you see</span><div class="line"><i>"Hi, \(name)!" // "bye"</i><b class="swift">"Hi, \(name)!" // "bye"</b></div></div>
+      </div>
+      <div class="step">
+        <p id="note">Quotes inside a comment are just text.</p>
+        <input type="range" id="step" min="1" max="23" value="23" aria-label="Walk along the line">
+      </div>
+    </div>
   </section>
 
-  <section>
+  <section id="use">
     <h2>Use it</h2>
     <div class="use">
       <div>
@@ -169,23 +277,54 @@ struct CounterView: View {
   src: url("SwiftSans[wght].woff2");
   font-weight: 100 800;
 }
-pre { font-family: "Swift Sans" }</pre>
+@font-palette-values --swift-dark {
+  font-family: "Swift Sans";
+  base-palette: 1;
+}
+pre { font-family: "Swift Sans" }
+@media (prefers-color-scheme: dark) {
+  pre { font-palette: --swift-dark }
+}</pre>
       </div>
       <div>
         <h3>In SwiftUI</h3>
-<pre class="swift">Text(code)
-    .font(.custom("SwiftSans-Regular", size: 15))
+<pre class="swift">let name = colorScheme == .dark
+    ? "SwiftSansDark-Regular"
+    : "SwiftSans-Regular"
 
-// Dark background
 Text(code)
-    .font(.custom("SwiftSansDark-Regular", size: 15))</pre>
+    .font(.custom(name, size: 15))</pre>
+        <h3>In desktop apps</h3>
+        <p>Install the files from <code>ttf</code>. Pick Swift Sans for light backgrounds and Swift Sans Dark for dark ones. The app has to support colour glyphs and contextual alternates.</p>
       </div>
     </div>
-    <div class="links">
-      <a href="https://github.com/artemnovichkov/swift-sans/releases/latest">Download the font</a>
-      <a href="https://github.com/artemnovichkov/swift-sans">Source on GitHub</a>
-      <a href="https://github.com/artemnovichkov/swift-sans#what-it-cannot-do">What it cannot do</a>
+  </section>
+
+  <section id="limits">
+    <h2>What it cannot do</h2>
+    <p>These are live samples too, so the mistakes are real.</p>
+    <div class="limits">
+      <div>
+<pre class="swift">let poem = """
+    let it be
+    """</pre>
+        <p>A font sees one line at a time. Multi-line strings and comments lose their colour after the first line.</p>
+      </div>
+      <div>
+<pre class="swift">let a = "Hi 👋 there"
+let b = 1 // done 🎉 let it be</pre>
+        <p>Emoji, Cyrillic or Chinese make the browser start over, and the font forgets where it was.</p>
+      </div>
+      <div>
+<pre class="swift">let area = PI * r * r</pre>
+        <p>It knows spelling, not meaning. Any name with a capital letter counts as a type, even a constant.</p>
+      </div>
+      <div>
+<pre class="swift" style="letter-spacing: 1px">let spaced = "out"</pre>
+        <p>Letter spacing turns contextual glyphs off in browsers, and the highlighting with them.</p>
+      </div>
     </div>
+    <p><a href="https://github.com/artemnovichkov/swift-sans#what-it-cannot-do">The full list</a></p>
   </section>
 </main>
 
@@ -231,23 +370,95 @@ let mask = 0xFF_FF, tiny = 1.5e-3, flags = 0b1010
 // "strings" and let in a comment stay a comment
 print("// and this is not a comment")`,
 }
+const by = id => document.getElementById(id)
 const on = (name, change) => document.querySelectorAll(`[name=${name}]`).forEach(input =>
   input.addEventListener("change", () => change(input.value)))
-on("font", value => code.classList.toggle("plain", value === "plain"))
-on("sample", value => { code.value = samples[value]; code.scrollTo(0, 0) })
-on("colours", value => root.dataset.colours = value)
-on("theme", value => root.dataset.theme = value)
-document.getElementById("weight").addEventListener("input", event => code.style.setProperty("--weight", event.target.value))
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
 
-if (matchMedia("(prefers-color-scheme: dark)").matches) document.querySelector("[name=theme][value=dark]").click()
+// The ordinary-font copy follows the text box.
+const stage = by("stage"), plain = by("plain"), split = by("split")
+const copyText = () => { plain.textContent = code.value; follow() }
+const follow = () => plain.style.transform = `translate(${-code.scrollLeft}px, ${-code.scrollTop}px)`
+code.addEventListener("scroll", follow)
+
+let sliding
+const setSplit = value => { split.value = value; stage.style.setProperty("--split", value / 100); stage.classList.toggle("whole", value >= 100) }
+const slideTo = target => {
+  cancelAnimationFrame(sliding)
+  const from = +split.value, start = performance.now(), time = calm ? 1 : 260
+  const tick = now => {
+    const t = Math.min(Math.max(now - start, 0) / time, 1)
+    setSplit(from + (target - from) * (1 - (1 - t) ** 3))
+    if (t < 1) sliding = requestAnimationFrame(tick)
+  }
+  sliding = requestAnimationFrame(tick)
+}
+split.addEventListener("input", () => { cancelAnimationFrame(sliding); setSplit(split.value) })
+document.querySelectorAll("[data-split]").forEach(button => button.addEventListener("click", () => slideTo(+button.dataset.split)))
+code.addEventListener("focus", () => slideTo(100))   // the caret must not hide under the copy
+
+on("sample", value => { code.value = samples[value]; code.scrollTo(0, 0); copyText() })
+on("colours", value => root.dataset.colours = value)
+by("theme").addEventListener("click", () => root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark")
+by("weight").addEventListener("input", event => stage.style.setProperty("--weight", event.target.value))
 
 // Phones type curly quotes and long dashes, which are not Swift.
 code.addEventListener("input", event => {
-  if (event.isComposing || !/[“”„‘’—]/.test(code.value)) return
-  const fix = text => text.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, "--")
-  const caret = fix(code.value.slice(0, code.selectionStart)).length
-  code.value = fix(code.value)
-  code.setSelectionRange(caret, caret)
+  if (!event.isComposing && /[“”„‘’—]/.test(code.value)) {
+    const fix = text => text.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, "--")
+    const caret = fix(code.value.slice(0, code.selectionStart)).length
+    code.value = fix(code.value)
+    code.setSelectionRange(caret, caret)
+  }
+  copyText()
+})
+copyText()
+setSplit(innerWidth > 600 ? 27 : 60)
+
+// The walk along the line. Each note holds from its character to the next one.
+const notes = {
+  1: "A quote in code opens a string.",
+  2: "The previous twin is in a string, so this one is too.",
+  6: "A backslash before a parenthesis: still the string, but coloured as an escape.",
+  7: "The parenthesis opens code inside the string.",
+  8: "Ordinary code, one parenthesis deep.",
+  12: "The parenthesis closes, so the string goes on.",
+  13: "Back in the string.",
+  14: "This quote ends the string. What follows is code again.",
+  15: "Plain code.",
+  16: "Two slashes in code start a comment. In a string they would not.",
+  18: "The previous twin is in a comment, so this one is too.",
+  19: "Quotes inside a comment are just text.",
+}
+const step = by("step"), twins = by("twins")
+const show = n => {
+  step.value = n
+  twins.style.setProperty("--n", n)
+  const note = notes[Object.keys(notes).findLast(from => from <= n)]
+  by("note").textContent = note
+  step.setAttribute("aria-valuetext", note)
+}
+let walking
+const stop = () => clearInterval(walking)
+step.addEventListener("input", () => { stop(); show(+step.value) })
+if (!calm) new IntersectionObserver((entries, observer) => {
+  if (!entries.some(entry => entry.isIntersecting)) return
+  observer.disconnect()
+  let n = 1
+  show(n)
+  walking = setInterval(() => n < 23 ? show(++n) : stop(), 170)
+}, { threshold: 0.6 }).observe(twins)
+
+document.querySelectorAll(".use pre").forEach(pre => {
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "copy", textContent: "Copy" })
+  const box = Object.assign(document.createElement("div"), { className: "sample" })
+  pre.replaceWith(box)
+  box.append(pre, button)
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(pre.textContent); button.textContent = "Copied" }
+    catch { getSelection().selectAllChildren(pre); button.textContent = "Selected" }
+    setTimeout(() => button.textContent = "Copy", 1500)
+  })
 })
 </script>
 </body>
