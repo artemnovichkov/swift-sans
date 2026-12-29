@@ -48,14 +48,24 @@ Any colour can be changed with `override-colors`. Everything else, such as varia
 | 4 | numbers | 10 | members |
 | 5 | comments | | |
 
-**On the desktop**, install files from [`fonts/ttf`](fonts/ttf): either the variable ones (`[wght]`) or the static ones, not both, because they share names. Most apps cannot switch palettes, so there are two families: **Swift Sans** for light backgrounds and **Swift Sans Dark** for dark ones. The app has to support both colour glyphs (`COLR`) and contextual alternates (`calt`). HarfBuzz, Chromium, WebKit (also Safari on iOS 27, in the simulator) and Core Text (macOS 27) have been tested so far; reports about Keynote and others are welcome.
+**On the desktop**, install files from [`fonts/ttf`](fonts/ttf): either the variable ones (`[wght]`) or the static ones, not both, because they share names. Most apps cannot switch palettes, so there are two families: **Swift Sans** for light backgrounds and **Swift Sans Dark** for dark ones. The app has to support both colour glyphs (`COLR`) and contextual alternates (`calt`). HarfBuzz, Chromium, WebKit and Core Text (macOS 27, and iOS 27 in the simulator) have been tested so far; reports about Keynote and others are welcome.
 
-**In an iOS or macOS app**, add the files to `UIAppFonts` (`ATSApplicationFontsPath` on macOS) and pick a family by colour scheme. `Text` is tested on macOS 27; iOS apps are not tested yet.
+**In an iOS or macOS app**, add the files to `UIAppFonts` (`ATSApplicationFontsPath` on macOS) and pick a family by colour scheme. Keep long lines from wrapping, or they [lose their colours](#what-it-cannot-do).
 
 ```swift
-Text(code)
-    .font(.custom(colorScheme == .dark ? "SwiftSansDark-Regular" : "SwiftSans-Regular", size: 15))
+ScrollView(.horizontal) {
+    Text(code)
+        .font(.custom(colorScheme == .dark ? "SwiftSansDark-Regular" : "SwiftSans-Regular", size: 15))
+        .fixedSize()
+}
 ```
+
+`Text`, `TextEditor`, `TextField`, `UILabel` and `UITextView` all show the colours on iOS 27 (simulator).
+
+- **Typing:** iOS turns `"` into `“`, which is not Swift. Use `.keyboardType(.asciiCapable)` with `.autocorrectionDisabled()`, or `smartQuotesType = .no` in UIKit.
+- **Bold and italic** need their own files. Other weights need the variable files.
+- **`foregroundStyle`** only changes what the font leaves plain, such as variable names.
+- **Speed:** drawing 50 lines took about 26 ms in the simulator, against 4 ms for Menlo. Fine for samples, but a big editor may feel it.
 
 For your own colours, edit [`scripts/palette.py`](scripts/palette.py) and [build](#build) the font.
 
@@ -85,8 +95,9 @@ python3 tests/accuracy.py path/to/Sources
 Text is shaped one line at a time, and a font has no memory between lines.
 
 - **Multi-line `"""` strings and `/* */` comments** are not recognised past their first line. The exception is a string line with `\( )`, which is coloured from that point on.
-- **Changes of script or font inside a line** make browsers start over. After Cyrillic, CJK or an emoji the context is lost, so the rest of a comment turns plain, or a closing quote is taken for an opening one. Accented Latin is fine.
-- **Tabs in the middle of a line** do the same. Leading tabs are fine.
+- **Wrapped lines** start over too. Turn wrapping off and let long lines scroll.
+- **Changes of script or font inside a line** make browsers start over. After Cyrillic, CJK or an emoji the context is lost, so the rest of a comment turns plain, or a closing quote is taken for an opening one. Accented Latin is fine. In iOS apps an emoji does this, Cyrillic does not.
+- **Tabs in the middle of a line** do the same in browsers. Leading tabs are fine.
 - **`letter-spacing`** other than 0 turns highlighting off in browsers.
 - **Meaning** is out of reach. An upper-case name is a type and a name before `(` is a function, whatever it really is.
 - Nesting is finite: four levels of parentheses inside `\( )`, three of comments, one of strings within interpolation.

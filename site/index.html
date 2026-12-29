@@ -156,6 +156,7 @@ pre { padding: 16px 18px; border-radius: 10px; background: var(--panel); font-si
 .copy:hover { border-color: var(--accent); color: var(--text) }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px 40px }
 .two p { margin: 0 }
+.narrow { white-space: pre-wrap; padding-right: calc(100% - 18px - 26ch) }
 .limits p { margin-top: 10px; font-size: 15px; color: var(--soft) }
 .limits + p { margin-top: 24px }
 a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px }
@@ -292,8 +293,11 @@ pre { font-family: "Swift Sans" }
     ? "SwiftSansDark-Regular"
     : "SwiftSans-Regular"
 
-Text(code)
-    .font(.custom(name, size: 15))</pre>
+ScrollView(.horizontal) {
+    Text(code)
+        .font(.custom(name, size: 15))
+        .fixedSize()   // no wrapping
+}</pre>
         <h3>In desktop apps</h3>
         <p>Install the files from <code>ttf</code>. Pick Swift Sans for light backgrounds and Swift Sans Dark for dark ones. The app has to support colour glyphs and contextual alternates.</p>
       </div>
@@ -311,9 +315,13 @@ Text(code)
         <p>A font sees one line at a time. Multi-line strings and comments lose their colour after the first line.</p>
       </div>
       <div>
+<pre class="swift narrow">let song = "wrapped here, let it be"</pre>
+        <p>A wrapped line counts as a new one. Let long lines scroll instead.</p>
+      </div>
+      <div>
 <pre class="swift">let a = "Hi 👋 there"
 let b = 1 // done 🎉 let it be</pre>
-        <p>Emoji, Cyrillic or Chinese make the browser start over, and the font forgets where it was.</p>
+        <p>In a browser, emoji, Cyrillic or Chinese make the font start over and forget where it was.</p>
       </div>
       <div>
 <pre class="swift">let area = PI * r * r</pre>
@@ -322,6 +330,10 @@ let b = 1 // done 🎉 let it be</pre>
       <div>
 <pre class="swift" style="letter-spacing: 1px">let spaced = "out"</pre>
         <p>Letter spacing turns contextual glyphs off in browsers, and the highlighting with them.</p>
+      </div>
+      <div>
+<pre class="swift">let quote = “hi”</pre>
+        <p>Phones like to type curly quotes, which are not Swift. Turn smart quotes off in your text fields.</p>
       </div>
     </div>
     <p><a href="https://github.com/artemnovichkov/swift-sans#what-it-cannot-do">The full list</a></p>
