@@ -70,12 +70,14 @@ def test_every_keyword_of_the_grammar_is_classified():
     assert check_swift.known()[1] - kw.ALL == set()
 
 
-def test_readme_names_the_supported_swift():
+def test_docs_name_the_supported_swift():
     tag, words = check_swift.known()
     version = tag.split("-")[1]
     readme = (ROOT / "README.md").read_text()
     assert f"all {len(words)} keywords in the grammar of **Swift {version}**" in readme
-    assert f"badge/Swift-{'.'.join(version.split('.')[:2])}-" in readme
+    minor = ".".join(version.split(".")[:2])
+    assert f"badge/Swift-{minor}-" in readme
+    assert f"every keyword of Swift {minor}," in (ROOT / "site/index.html").read_text()
 
 
 @pytest.mark.parametrize("word", sorted(set(kw.RESERVED + kw.VALUES)))

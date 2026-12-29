@@ -15,7 +15,7 @@ The picture is a single plain-text `<pre>` rendered in Chromium ([source](docs/p
 
 Based on [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) 2.305, including its ligatures. Despite the name, it is monospaced.
 
-**[Download the latest release](https://github.com/artemnovichkov/swift-sans/releases/latest)** · [Use it](#use-it) · [What it understands](#what-it-understands) · [What it cannot do](#what-it-cannot-do) · [How it works](#how-it-works)
+**[Try it live](https://artemnovichkov.github.io/swift-sans/)** · **[Download the latest release](https://github.com/artemnovichkov/swift-sans/releases/latest)** · [Use it](#use-it) · [What it understands](#what-it-understands) · [What it cannot do](#what-it-cannot-do) · [How it works](#how-it-works)
 
 ## Use it
 
@@ -48,7 +48,7 @@ Any colour can be changed with `override-colors`. Everything else, such as varia
 | 4 | numbers | 10 | members |
 | 5 | comments | | |
 
-**On the desktop**, install files from [`fonts/ttf`](fonts/ttf): either the variable ones (`[wght]`) or the static ones, not both, because they share names. Most apps cannot switch palettes, so there are two families: **Swift Sans** for light backgrounds and **Swift Sans Dark** for dark ones. The app has to support both colour glyphs (`COLR`) and contextual alternates (`calt`). HarfBuzz, Chromium and Core Text (macOS 27) have been tested so far; reports about Keynote, Safari and others are welcome.
+**On the desktop**, install files from [`fonts/ttf`](fonts/ttf): either the variable ones (`[wght]`) or the static ones, not both, because they share names. Most apps cannot switch palettes, so there are two families: **Swift Sans** for light backgrounds and **Swift Sans Dark** for dark ones. The app has to support both colour glyphs (`COLR`) and contextual alternates (`calt`). HarfBuzz, Chromium, WebKit and Core Text (macOS 27) have been tested so far; reports about Keynote, iPhone and others are welcome.
 
 **In an iOS or macOS app**, add the files to `UIAppFonts` (`ATSApplicationFontsPath` on macOS) and pick a family by colour scheme. `Text` is tested on macOS 27; iOS is not tested yet.
 
@@ -104,6 +104,7 @@ pip install -r requirements.txt
 python3 scripts/build.py          # fonts/
 python3 -m pytest tests           # needs the built fonts
 node scripts/preview.js           # docs/*.png, needs Playwright
+scripts/site.sh                   # build/site, the demo page
 ```
 
 ## License
