@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swift Sans: a font that highlights Swift</title>
+<meta name="description" content="Syntax highlighting built into the font. Type Swift in a plain text box and watch it take colour, with no highlighter on the page.">
+<link rel="canonical" href="https://artemnovichkov.github.io/swift-sans/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://artemnovichkov.github.io/swift-sans/">
+<meta property="og:title" content="Swift Sans: a font that highlights Swift">
+<meta property="og:description" content="Syntax highlighting built into the font. Type some Swift and see.">
+<meta property="og:image" content="https://artemnovichkov.github.io/swift-sans/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d1117'/><path d='M9 24 14 8M18 24 23 8' stroke='%23fc5fa3' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<link rel="preload" href="fonts/SwiftSans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Swift Sans"; src: url("fonts/SwiftSans.woff2") format("woff2"); font-weight: 100 800; font-display: swap }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; font-display: swap }
+
+/* Palette entries: keyword, type, string, escape, number, comment, mark, attribute, directive, function, member */
+@font-palette-values --default-light { font-family: "Swift Sans"; base-palette: 0 }
+@font-palette-values --default-dark { font-family: "Swift Sans"; base-palette: 1 }
+@font-palette-values --github-light {
+  font-family: "Swift Sans"; base-palette: 0;
+  override-colors: 0 #cf222e, 1 #953800, 2 #0a3069, 3 #0550ae, 4 #0550ae, 5 #59636e, 6 #1f2328, 7 #8250df, 8 #cf222e, 9 #6639ba, 10 #0550ae;
+}
+@font-palette-values --github-dark {
+  font-family: "Swift Sans"; base-palette: 1;
+  override-colors: 0 #ff7b72, 1 #ffa657, 2 #a5d6ff, 3 #79c0ff, 4 #79c0ff, 5 #9198a1, 6 #f0f6fc, 7 #d2a8ff, 8 #ff7b72, 9 #d2a8ff, 10 #79c0ff;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fff; --panel: #f4f5f7; --text: #1f2328; --soft: #59636e; --line: #d5d9df; --accent: #9b2393;
+  --colours: --default-light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1117; --panel: #161c25; --text: #dfe3e8; --soft: #929da9; --line: #2b3440; --accent: #fc5fa3;
+  --colours: --default-dark;
+}
+:root[data-colours="github"] { --colours: --github-light }
+:root[data-theme="dark"][data-colours="github"] { --colours: --github-dark }
+
+* { box-sizing: border-box; margin: 0 }
+body {
+  background: var(--bg); color: var(--text);
+  font: 400 16px/1.6 "Swift Sans", ui-monospace, monospace;
+  /* Prose uses the same font with its highlighting off. */
+  font-variant-ligatures: no-contextual; font-feature-settings: "calt" 0;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;   /* or macOS thickens plain glyphs but not coloured ones */
+}
+.swift { font-variant-ligatures: normal; font-feature-settings: normal; font-palette: var(--colours) }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px }
+
+header { padding: clamp(36px, 7vw, 80px) 0 clamp(24px, 4vw, 40px) }
+h1 { font-size: min(calc((100vw - 48px) / 13.9), 76px); line-height: 1.1; font-weight: 800; white-space: pre }
+header p { margin-top: clamp(14px, 2vw, 24px); max-width: 62ch; font-size: clamp(16px, 1.7vw, 19px); color: var(--soft); text-wrap: pretty }
+header p strong { color: var(--text); font-weight: 600 }
+
+.editor { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden }
+.editor:focus-within { border-color: var(--accent) }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px }
+.group { display: flex; align-items: center; gap: 2px }
+.name { margin-right: 8px; color: var(--soft) }
+.bar label.opt { position: relative; cursor: pointer }
+.bar label.opt input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.bar label.opt span { display: block; padding: 5px 9px; border-radius: 7px; white-space: nowrap }
+.bar label.opt:hover span { background: color-mix(in srgb, var(--text) 7%, transparent) }
+.bar label.opt input:checked + span { background: var(--text); color: var(--bg) }
+.bar label.opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px }
+.weight { display: flex; align-items: center; gap: 10px; color: var(--soft) }
+.weight input { width: 110px; accent-color: var(--accent) }
+textarea {
+  display: block; width: 100%; min-height: 25.5em; padding: 20px 22px 24px; border: 0; outline: 0; resize: vertical;
+  background: none; color: inherit; caret-color: var(--accent);
+  font-family: "Swift Sans", ui-monospace, monospace; font-size: 17px; line-height: 1.6; font-weight: var(--weight, 450);
+  white-space: pre; overflow: auto; tab-size: 4; field-sizing: content;
+}
+textarea.plain { font-family: "JetBrains Mono", ui-monospace, monospace }
+.note { margin-top: 12px; font-size: 14px; color: var(--soft) }
+
+main section { padding-top: clamp(48px, 7vw, 84px) }
+h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.25; font-weight: 700; margin-bottom: 14px }
+section p { max-width: 68ch; text-wrap: pretty }
+section p + p { margin-top: 12px }
+.use { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px 40px; margin-top: 22px }
+h3 { font-size: 16px; font-weight: 600; margin-bottom: 10px }
+pre, code { font-family: inherit }
+pre { padding: 16px 18px; border-radius: 10px; background: var(--panel); font-size: 14px; overflow-x: auto; tab-size: 2 }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px }
+a:hover { color: var(--accent) }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px }
+.links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 22px; font-weight: 600 }
+footer { margin-top: clamp(48px, 7vw, 84px); padding: 22px 0 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft) }
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px }
+  h1 { font-size: calc((100vw - 32px) / 13.9) }
+  textarea { font-size: 16px; padding: 16px }   /* smaller text makes iOS zoom in on focus */
+  .bar { padding: 12px }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 class="swift">let font = "Swift Sans"</h1>
+  <p><strong>The highlighter is inside the font.</strong> Below is an ordinary text box, and there is no highlighter on this page. Type some Swift.</p>
+</header>
+
+<main>
+  <div class="editor">
+    <div class="bar">
+      <div class="group" role="radiogroup" aria-label="Font"><span class="name">Font</span>
+        <label class="opt"><input type="radio" name="font" value="" checked><span>Swift Sans</span></label>
+        <label class="opt"><input type="radio" name="font" value="plain"><span>JetBrains Mono</span></label>
+      </div>
+      <div class="group" role="radiogroup" aria-label="Code"><span class="name">Code</span>
+        <label class="opt"><input type="radio" name="sample" value="view" checked><span>SwiftUI</span></label>
+        <label class="opt"><input type="radio" name="sample" value="actor"><span>Concurrency</span></label>
+        <label class="opt"><input type="radio" name="sample" value="text"><span>Strings</span></label>
+      </div>
+      <div class="group" role="radiogroup" aria-label="Colours"><span class="name">Colours</span>
+        <label class="opt"><input type="radio" name="colours" value="" checked><span>Default</span></label>
+        <label class="opt"><input type="radio" name="colours" value="github"><span>GitHub</span></label>
+      </div>
+      <div class="group" role="radiogroup" aria-label="Theme"><span class="name">Theme</span>
+        <label class="opt"><input type="radio" name="theme" value="light" checked><span>Light</span></label>
+        <label class="opt"><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      </div>
+      <label class="weight">Weight <input type="range" id="weight" min="100" max="800" step="10" value="450"></label>
+    </div>
+    <textarea class="swift" id="code" aria-label="Swift code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">import SwiftUI
+
+// MARK: - Counter
+struct CounterView: View {
+    @State private var count = 0
+
+    var body: some View {
+        Button("Tapped \(count) times") {
+            withAnimation(.bouncy) { count += 1 }
+        }
+        .font(.title.bold())
+        .disabled(count >= 10)   // that's enough
+    }
+}
+
+#Preview { CounterView() }</textarea>
+  </div>
+  <p class="note">The font sees one line at a time, so multi-line strings and comments lose their colour after the first line.</p>
+
+  <section>
+    <h2>How a font can do that</h2>
+    <p>Fonts can swap one glyph for another depending on its neighbours. That is how ligatures work. Swift Sans uses the same rules to keep track of where it is: every character has invisible twins that mean “inside a string”, “inside a comment”, “two parentheses deep”. Each one is chosen by looking at the previous one, then swapped for a coloured glyph.</p>
+    <p>It knows every keyword of Swift 6.4, and tells <code class="swift">open class</code> from <code class="swift">open(file)</code>.</p>
+  </section>
+
+  <section>
+    <h2>Use it</h2>
+    <div class="use">
+      <div>
+        <h3>On the web</h3>
+<pre>@font-face {
+  font-family: "Swift Sans";
+  src: url("SwiftSans[wght].woff2");
+  font-weight: 100 800;
+}
+pre { font-family: "Swift Sans" }</pre>
+      </div>
+      <div>
+        <h3>In SwiftUI</h3>
+<pre class="swift">Text(code)
+    .font(.custom("SwiftSans-Regular", size: 15))
+
+// Dark background
+Text(code)
+    .font(.custom("SwiftSansDark-Regular", size: 15))</pre>
+      </div>
+    </div>
+    <div class="links">
+      <a href="https://github.com/artemnovichkov/swift-sans/releases/latest">Download the font</a>
+      <a href="https://github.com/artemnovichkov/swift-sans">Source on GitHub</a>
+      <a href="https://github.com/artemnovichkov/swift-sans#what-it-cannot-do">What it cannot do</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Made by <a href="https://artemnovichkov.com">Artem Novichkov</a> from JetBrains Mono. Open Font License. Not affiliated with Apple or JetBrains.
+</footer>
+</div>
+
+<script>
+// Only the controls. There is no highlighter here: turn JavaScript off and the code stays coloured.
+const root = document.documentElement, code = document.getElementById("code")
+const samples = {
+  view: code.value,
+  actor: String.raw`actor ImageCache {
+    private var images: [URL: Image] = [:]
+
+    func image(for url: URL) async throws(CacheError) -> Image {
+        if let cached = images[url] { return cached }
+        let image = try await download(url)
+        images[url] = image
+        return image
+    }
+
+    nonisolated func key(_ url: URL) -> String { url.absoluteString }
+}
+
+@concurrent
+func loadAll(_ urls: [URL]) async -> [Image] {
+    await withTaskGroup(of: Image?.self) { group in
+        for url in urls { group.addTask { try? await cache.image(for: url) } }
+        return await group.reduce(into: []) { if let image = $1 { $0.append(image) } }
+    }
+}`,
+  text: String.raw`let name = "Taylor"
+let greeting = "Hi, \(name.isEmpty ? "stranger" : name)!\n"
+let raw = #"C:\new\#(name)\#n"#
+let version = /(\d+)\.(\d+)/
+let ratio = width / height / 2
+
+let mask = 0xFF_FF, tiny = 1.5e-3, flags = 0b1010
+/* comments /* can nest */ like this */ let after = true
+
+// "strings" and let in a comment stay a comment
+print("// and this is not a comment")`,
+}
+const on = (name, change) => document.querySelectorAll(`[name=${name}]`).forEach(input =>
+  input.addEventListener("change", () => change(input.value)))
+on("font", value => code.classList.toggle("plain", value === "plain"))
+on("sample", value => { code.value = samples[value]; code.scrollTo(0, 0) })
+on("colours", value => root.dataset.colours = value)
+on("theme", value => root.dataset.theme = value)
+document.getElementById("weight").addEventListener("input", event => code.style.setProperty("--weight", event.target.value))
+
+if (matchMedia("(prefers-color-scheme: dark)").matches) document.querySelector("[name=theme][value=dark]").click()
+
+// Phones type curly quotes and long dashes, which are not Swift.
+code.addEventListener("input", event => {
+  if (event.isComposing || !/[“”„‘’—]/.test(code.value)) return
+  const fix = text => text.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, "--")
+  const caret = fix(code.value.slice(0, code.selectionStart)).length
+  code.value = fix(code.value)
+  code.setSelectionRange(caret, caret)
+})
+</script>
+</body>
+</html>

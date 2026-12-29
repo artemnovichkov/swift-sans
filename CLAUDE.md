@@ -26,8 +26,8 @@ Stable releases only, no betas or snapshots.
    rule to `scripts/features.py`. Take removed words out of the lists.
 5. Look in the Swift changelog for new syntax that is not a keyword, such as literals or directives.
 6. Add lines to `CASES` in `tests/test_font.py`: each new word as a keyword and as an ordinary name.
-7. Update the Swift version and the keyword count in `README.md`, bump the minor `VERSION` in
-   `scripts/build.py`, add a section to `CHANGELOG.md`.
+7. Update the Swift version in `README.md` and `site/index.html` and the keyword count in `README.md`,
+   bump the minor `VERSION` in `scripts/build.py`, add a section to `CHANGELOG.md`.
 8. Build, test, open one pull request. Say which words changed, which rule each got and why, and what
    you are unsure about.
 

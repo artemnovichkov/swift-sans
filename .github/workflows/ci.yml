@@ -50,3 +50,24 @@ jobs:
           cp -R fonts/ttf fonts/woff2 OFL.txt "$name"
           zip -qrX "$name.zip" "$name"
           gh release create "$version" "$name.zip" --target "$GITHUB_SHA" --title "$version" --notes-file notes.md
+
+  # The demo page: https://artemnovichkov.github.io/swift-sans/
+  pages:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/site.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+      - id: deploy
+        uses: actions/deploy-pages@v5
