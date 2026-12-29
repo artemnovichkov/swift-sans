@@ -1,5 +1,9 @@
 # Swift Sans
 
+[![Release](https://img.shields.io/github/v/release/artemnovichkov/swift-sans)](https://github.com/artemnovichkov/swift-sans/releases/latest)
+[![Swift 6.4](https://img.shields.io/badge/Swift-6.4-F05138?logo=swift&logoColor=white)](#what-it-understands)
+[![License: OFL 1.1](https://img.shields.io/badge/License-OFL_1.1-blue)](OFL.txt)
+
 A font that highlights Swift syntax by itself. No editor plugin, no JavaScript, no `<span>`s: the tokenizer is written in OpenType rules and lives inside the font file.
 
 <picture>
@@ -10,6 +14,8 @@ A font that highlights Swift syntax by itself. No editor plugin, no JavaScript, 
 The picture is a single plain-text `<pre>` rendered in Chromium ([source](docs/preview.html)).
 
 Based on [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) 2.305, including its ligatures. Despite the name, it is monospaced.
+
+**[Download the latest release](https://github.com/artemnovichkov/swift-sans/releases/latest)** · [Use it](#use-it) · [What it understands](#what-it-understands) · [What it cannot do](#what-it-cannot-do) · [How it works](#how-it-works)
 
 ## Use it
 
@@ -31,9 +37,27 @@ pre { font-family: "Swift Sans"; white-space: pre; tab-size: 4; }
 }
 ```
 
-Any colour can be changed with `override-colors`. The order of entries is: keyword, type, string, escape, number, comment, mark, attribute, directive, function, member.
+Any colour can be changed with `override-colors`. Everything else, such as variable names and operators, takes the CSS `color`.
 
-**On the desktop**, install a file from [`fonts/ttf`](fonts/ttf). Most apps cannot switch palettes, so there are two families: **Swift Sans** for light backgrounds and **Swift Sans Dark** for dark ones. The app has to support both colour glyphs (`COLR`) and contextual alternates (`calt`). Only HarfBuzz and Chromium have been tested so far; reports about TextEdit, Keynote, Safari and others are welcome.
+| # | Colours | # | Colours |
+|---|---|---|---|
+| 0 | keywords | 6 | `MARK:`, `TODO:`, `FIXME:` |
+| 1 | types | 7 | attributes, `$0` |
+| 2 | strings, regexes | 8 | directives, macros |
+| 3 | escapes, `\( )` | 9 | functions |
+| 4 | numbers | 10 | members |
+| 5 | comments | | |
+
+**On the desktop**, install files from [`fonts/ttf`](fonts/ttf): either the variable ones (`[wght]`) or the static ones, not both, because they share names. Most apps cannot switch palettes, so there are two families: **Swift Sans** for light backgrounds and **Swift Sans Dark** for dark ones. The app has to support both colour glyphs (`COLR`) and contextual alternates (`calt`). Only HarfBuzz and Chromium have been tested so far; reports about TextEdit, Keynote, Safari and others are welcome.
+
+**In an iOS or macOS app**, add the files to `UIAppFonts` (`ATSApplicationFontsPath` on macOS) and pick a family by colour scheme. This is not tested on Apple platforms yet.
+
+```swift
+Text(code)
+    .font(.custom(colorScheme == .dark ? "SwiftSansDark-Regular" : "SwiftSans-Regular", size: 15))
+```
+
+For your own colours, edit [`scripts/palette.py`](scripts/palette.py) and [build](#build) the font.
 
 ## What it understands
 
