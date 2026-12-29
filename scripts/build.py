@@ -160,7 +160,7 @@ def save(font, stem):
 
 
 def build(source, pattern):
-    font = TTFont(SRC / source, lazy=False)
+    font = TTFont(SRC / source, lazy=False, recalcTimestamp=False)   # reproducible builds
     font.ensureDecompiled()
     font["post"].formatType = 3.0             # glyph names would add half a megabyte
     if "HVAR" in font:

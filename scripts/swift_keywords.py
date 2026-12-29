@@ -1,7 +1,7 @@
 """Every keyword of the Swift grammar, sorted by the rule that recognises it.
 
-tests/test_font.py checks this table against tests/swift-6.4.4-keywords.txt,
-which is extracted from swift-syntax's KeywordSpec.swift.
+tests/test_font.py checks this table against tests/swift-keywords.txt,
+which scripts/check_swift.py extracts from swift-syntax's KeywordSpec.swift.
 """
 
 def _w(s):
