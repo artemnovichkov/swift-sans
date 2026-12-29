@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scripts/build.py
+      - name: Committed fonts match the sources
+        run: git diff --exit-code --stat -- fonts
+      - run: python -m pytest tests -q
+
+  # Publishes a release when VERSION in scripts/build.py has none yet.
+  release:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish
+        run: |
+          version=$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' scripts/build.py)
+          test -n "$version"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "$version is already released"
+            exit 0
+          fi
+          awk -v h="## $version" '$0 == h {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "No $version section in CHANGELOG.md"; exit 1; }
+          name="SwiftSans-$version"
+          mkdir "$name"
+          cp -R fonts/ttf fonts/woff2 OFL.txt "$name"
+          zip -qrX "$name.zip" "$name"
+          gh release create "$version" "$name.zip" --target "$GITHUB_SHA" --title "$version" --notes-file notes.md
