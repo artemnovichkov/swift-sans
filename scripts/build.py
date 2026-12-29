@@ -18,7 +18,7 @@ from palette import CATEGORIES, DARK, LIGHT
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "vendor/JetBrainsMono", ROOT / "fonts"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 SOURCES = {
     "JetBrainsMono[wght].ttf": "{}[wght]", "JetBrainsMono-Italic[wght].ttf": "{}-Italic[wght]",
     "JetBrainsMono-Regular.ttf": "{}-Regular", "JetBrainsMono-Bold.ttf": "{}-Bold",

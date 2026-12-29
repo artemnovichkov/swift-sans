@@ -17,7 +17,7 @@ CODE = ["0"] + [f"S{d}" for d in range(1, DEPTH + 1)] + [f"R{d}" for d in range(
 STRINGS = [f"s{c}" for c in CODE]
 FULL_STATES = ([f"c{c}" for c in CODE if c != "0"] + STRINGS + ["r1", "r2", "x1", "x2", "bt", "lc"]
                + [f"bc{n}" for n in range(1, COMMENTS + 1)])
-ESCAPABLE = STRINGS + ["x1"]
+ESCAPABLE = STRINGS + ["r1", "r2", "x1"]
 
 # state -> final colour; None is plain code
 FINAL = {}
@@ -143,7 +143,7 @@ def build(g):
         rule(m, bs, one("\\", esc_bs[s]))
         rule(m, "@F", f"to_{s}")
 
-    # 4. raw strings #"..."# (with \#( )) and ##"..."##
+    # 4. raw strings #"..."# (with \#( ) and \#n) and ##"..."## (with \##n)
     end_hash = g.one("#", "endraw", "string")
     o1, o2, o2b = (g.one("#", t, "string") for t in ("open1", "open2", "open2b"))
     rule(o1, q, "to_r1")
@@ -158,11 +158,21 @@ def build(g):
     rule(ih, lp, one("(", open_p["R"]))
     rule(r1, q, one('"', cr1), ha)
     rule(r1, bs, one("\\", ib), f"{ha} {lp}")
+    r2 = f"[{' '.join(member['r2'])}]"
+    eh1, eh2, eh2b = (g.one("#", t, "escape") for t in ("esc1", "esc2", "esc2b"))
+    rule(esc_bs["r1"], ha, one("#", eh1))
+    rule(esc_bs["r2"], ha, one("#", eh2))
+    rule(eh2, ha, one("#", eh2b))
+    for s, last in (("r1", eh1), ("r2", eh2b)):
+        rule(last, "@ASCII", f"to_{s}e")
+        rule(last, "@F", f"to_{s}")
+    rule(r1, bs, one("\\", esc_bs["r1"]), ha)
+    rule(r2, bs, one("\\", esc_bs["r2"]), f"{ha} {ha} {cls(n for n in g.ascii if n != lp)}")
     rule(r1, "@F", "to_r1")
     rule(cr2, ha, one("#", ch2))
     rule(ch2, ha, one("#", end_hash))
-    rule("@F_r2", q, one('"', cr2), f"{ha} {ha}")
-    rule("@F_r2", "@F", "to_r2")
+    rule(r2, q, one('"', cr2), f"{ha} {ha}")
+    rule(r2, "@F", "to_r2")
 
     # 5. regex literals /.../ and #/.../#
     end_x = g.one("/", "endx", "string")
