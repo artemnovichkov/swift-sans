@@ -16,10 +16,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d1117'/><path d='M9 24 14 8M18 24 23 8' stroke='%23fc5fa3' stroke-width='3.4' stroke-linecap='round'/></svg>">
 <link rel="preload" href="fonts/SwiftSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/JetBrainsMono.ttf" as="font" type="font/ttf" crossorigin>
 <script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"</script>
 <style>
-@font-face { font-family: "Swift Sans"; src: url("fonts/SwiftSans.woff2") format("woff2"); font-weight: 100 800; font-display: swap }
-@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; font-display: swap }
+@font-face { font-family: "Swift Sans"; src: url("fonts/SwiftSans.woff2") format("woff2"); font-weight: 100 800; font-display: block }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; font-display: block }
 
 /* Palette entries: keyword, type, string, escape, number, comment, mark, attribute, directive, function, member */
 @font-palette-values --default-light { font-family: "Swift Sans"; base-palette: 0 }
@@ -188,7 +189,17 @@ footer { margin-top: clamp(48px, 7vw, 84px); padding: 22px 0 40px; border-top: 1
   .weight { margin-left: auto; padding-right: 8px }
   .weight input { width: 84px }
 }
+/* The page appears at once, in its own fonts, and not first in a fallback. See the script below. */
+.loading body { opacity: 0 }
 </style>
+<script>
+{
+  const page = document.documentElement, ready = () => page.classList.remove("loading")
+  page.classList.add("loading")
+  Promise.all(["Swift Sans", "JetBrains Mono"].map(name => document.fonts.load(`1em "${name}"`))).then(ready, ready)
+  setTimeout(ready, 3000)   // a slow network must not hide the page for longer
+}
+</script>
 </head>
 <body>
 <div class="wrap">
