@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # Can change the built fonts. If CI finds a difference, rebuild them in the same pull request.
+      build:
+        patterns: [fonttools, brotli]
+      tests:
+        patterns: ["*"]
+        exclude-patterns: [fonttools, brotli]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
