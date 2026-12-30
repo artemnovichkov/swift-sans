@@ -96,7 +96,8 @@ h1 { font-size: min(calc((100vw - 48px) / 13.9), 76px); line-height: 1.1; font-w
 .weight input { width: 104px; accent-color: var(--accent) }
 
 /* The text box, with the same text in an ordinary font on top of its right part. */
-.stage { --split: 1; --at: calc(16px + (100% - 32px) * var(--split)); position: relative }
+.editor { --split: 1; --at: calc(16px + (100% - 32px) * var(--split)) }
+.stage { position: relative }
 textarea, .plain pre {
   display: block; width: 100%; padding: 20px 36px 24px 22px; border: 0; border-radius: 0; background: none; color: inherit;
   font-size: 17px; line-height: 1.6; font-weight: var(--weight, 450); white-space: pre; tab-size: 4;
@@ -108,7 +109,7 @@ textarea {
 .plain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--panel); clip-path: inset(0 0 0 var(--at)) }
 .plain pre { width: max-content; overflow: visible; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-ligatures: normal; font-feature-settings: normal }
 .stage::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--at) - 1px); width: 2px; background: var(--accent); pointer-events: none }
-.stage.whole .plain { display: none }
+.editor[data-only="100"] .plain { display: none }
 .split { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; pointer-events: none; outline: 0 }
 .split::-webkit-slider-runnable-track { background: none }
 .split::-moz-range-track { background: none }
@@ -120,8 +121,11 @@ textarea {
 .grab { position: absolute; z-index: 2; top: 0; bottom: 20px; left: calc(var(--at) - 22px); width: 44px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
 :root { --grip: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 5 2 9l4 4M12 5l4 4-4 4'/></svg>") }
 :root[data-theme="dark"] { --grip: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%230d1117' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 5 2 9l4 4M12 5l4 4-4 4'/></svg>") }
-.sides { display: flex; justify-content: space-between; border-top: 1px solid var(--line); font-size: 14px }
-.sides button { padding: 10px 16px; border: 0; background: none; color: var(--soft); font: inherit; cursor: pointer }
+/* The names stay on both sides of the line, as far as the box allows. A name whose side is closed is dimmed. */
+.sides { display: flex; border-top: 1px solid var(--line); font-size: 14px; white-space: nowrap }
+.sides button { flex: 1 0 auto; padding: 10px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer }
+.sides button:first-child { flex: 0 1 var(--at); min-width: max-content; text-align: right }
+.editor[data-only="100"] [data-split="0"], .editor[data-only="0"] [data-split="100"] { color: var(--soft) }
 .sides button:hover { color: var(--accent) }
 
 /* One copy of the line per state. The lit character is the twin the font picked. */
@@ -411,7 +415,12 @@ const follow = () => plain.style.transform = `translate(${-code.scrollLeft}px, $
 code.addEventListener("scroll", follow)
 
 let sliding
-const setSplit = value => { split.value = value; stage.style.setProperty("--split", value / 100); stage.classList.toggle("whole", value >= 100) }
+const editor = stage.parentElement
+const setSplit = value => {
+  split.value = value
+  editor.style.setProperty("--split", value / 100)
+  editor.dataset.only = value % 100 ? "" : value   // 0 or 100: one font has the whole box
+}
 const slideTo = target => {
   cancelAnimationFrame(sliding)
   const from = +split.value, start = performance.now(), time = calm ? 1 : 260
@@ -426,6 +435,7 @@ const slideTo = target => {
 const drag = (element, range, move, tap) => {
   let from, dragging
   element.addEventListener("pointerdown", event => { from = event; dragging = false; element.setPointerCapture(event.pointerId) })
+  element.addEventListener("mousedown", event => event.preventDefault())   // or Safari selects the text under the pointer
   element.addEventListener("pointermove", event => {
     if (!from) return
     const x = Math.abs(event.clientX - from.clientX), y = Math.abs(event.clientY - from.clientY)
