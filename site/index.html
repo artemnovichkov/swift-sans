@@ -107,14 +107,16 @@ textarea {
 .plain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--panel); clip-path: inset(0 0 0 var(--at)) }
 .plain pre { width: max-content; overflow: visible; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-ligatures: normal; font-feature-settings: normal }
 .stage::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--at) - 1px); width: 2px; background: var(--accent); pointer-events: none }
-.stage.whole .plain, .stage.whole::after { display: none }
-.split { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; pointer-events: none; outline: 0; touch-action: pan-y }
+.stage.whole .plain { display: none }
+.split { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; pointer-events: none; outline: 0 }
 .split::-webkit-slider-runnable-track { background: none }
 .split::-moz-range-track { background: none }
-.split::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--grip) center / 18px no-repeat var(--accent); cursor: ew-resize }
-.split::-moz-range-thumb { pointer-events: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--grip) center / 18px no-repeat var(--accent); cursor: ew-resize }
+.split::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--grip) center / 18px no-repeat var(--accent) }
+.split::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--grip) center / 18px no-repeat var(--accent) }
 .split:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--text); outline-offset: 2px }
 .split:focus-visible::-moz-range-thumb { outline: 2px solid var(--text); outline-offset: 2px }
+/* The whole line can be dragged, not just the circle. The resize corner stays free. */
+.grab { position: absolute; z-index: 2; top: 0; bottom: 20px; left: calc(var(--at) - 22px); width: 44px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
 :root { --grip: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 5 2 9l4 4M12 5l4 4-4 4'/></svg>") }
 :root[data-theme="dark"] { --grip: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%230d1117' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 5 2 9l4 4M12 5l4 4-4 4'/></svg>") }
 .sides { display: flex; justify-content: space-between; border-top: 1px solid var(--line); font-size: 14px }
@@ -122,10 +124,11 @@ textarea {
 .sides button:hover { color: var(--accent) }
 
 /* One copy of the line per state. The lit character is the twin the font picked. */
-.twins { --n: 23; margin-top: 32px; padding: 26px 28px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel) }
+.twins { --n: 23; position: relative; margin-top: 60px; padding: 26px 28px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel) }
 .lane { display: grid; grid-template-columns: 1fr auto; align-items: center }
 .lane > span { font-size: 14px; color: var(--soft) }
 .line { position: relative; display: grid; font-size: clamp(30px, 4.6vw, 54px); line-height: 1.4; white-space: pre }
+.line, .rail { cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none }
 .line > * { grid-area: 1 / 1; font-style: normal; font-weight: 700 }
 .line i { font-weight: 400; color: color-mix(in srgb, var(--text) 17%, transparent) }
 .line b { clip-path: inset(0 calc((23 - var(--n)) * 1ch) 0 0) }
@@ -134,10 +137,10 @@ textarea {
 .lane.result > span { color: var(--text); font-weight: 650 }
 .step { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 8px }
 .step p { min-height: 3.2em; font-size: 15px; padding-right: 32px; align-content: center }
-.step input { width: 23ch; height: 40px; margin: 0; background: none; appearance: none; cursor: pointer; font: inherit; font-size: clamp(30px, 4.6vw, 54px) }
+.step input { width: 23ch; height: 44px; margin: 0; display: block; pointer-events: none; background: none; appearance: none; font: inherit; font-size: clamp(30px, 4.6vw, 54px) }
 .step input::-webkit-slider-runnable-track { height: 2px; background: var(--line) }
 .step input::-moz-range-track { height: 2px; background: var(--line) }
-.step input::-webkit-slider-thumb { appearance: none; width: 1ch; height: 22px; margin-top: -10px; border: 0; border-radius: 6px; background: var(--accent) }
+.step input::-webkit-slider-thumb { appearance: none; box-shadow: none; width: 1ch; height: 22px; margin-top: -10px; border: 0; border-radius: 6px; background: var(--accent) }
 .step input::-moz-range-thumb { width: 1ch; height: 22px; border: 0; border-radius: 6px; background: var(--accent) }
 .step input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px }
 
@@ -153,6 +156,7 @@ pre, code { font-family: inherit }
 pre { padding: 16px 18px; border-radius: 10px; background: var(--panel); font-size: 14px; overflow-x: auto; tab-size: 4 }
 .sample { position: relative }
 .copy { position: absolute; bottom: calc(100% + 6px); right: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; background: none; color: var(--soft); font: inherit; font-size: 13px; cursor: pointer }
+.play { min-width: 76px; min-height: 40px }
 .copy:hover { border-color: var(--accent); color: var(--text) }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px 40px }
 .two p { margin: 0 }
@@ -241,6 +245,7 @@ struct CounterView: View {
 #Preview { CounterView() }</textarea>
       <div class="plain" aria-hidden="true"><pre id="plain"></pre></div>
       <input class="split" id="split" type="range" min="0" max="100" step="0.1" value="100" aria-label="Part of the code shown in Swift Sans">
+      <div class="grab" id="grab"></div>
     </div>
     <div class="sides">
       <button type="button" data-split="100">Swift Sans</button>
@@ -254,6 +259,7 @@ struct CounterView: View {
       <p>Then the twins turn into coloured glyphs, and more rules find words in the code that is left. They know every keyword of Swift 6.4, and tell <code class="swift">open class</code> from <code class="swift">open(file)</code>.</p>
     </div>
     <div class="twins" id="twins">
+      <button type="button" class="copy play" id="play">Play</button>
       <div role="img" aria-label="The line &quot;Hi, \(name)!&quot; // &quot;bye&quot; repeated once per state: code, string, code inside an interpolation, comment. Each character is lit in one of them.">
       <div class="lane"><span>code</span><div class="line"><i>"Hi, \(name)!" // "bye"</i><b>             "         </b></div></div>
       <div class="lane"><span>string</span><div class="line"><i>"Hi, \(name)!" // "bye"</i><b>"Hi, \     )!          </b></div></div>
@@ -263,7 +269,7 @@ struct CounterView: View {
       </div>
       <div class="step">
         <p id="note">Quotes inside a comment are just text.</p>
-        <input type="range" id="step" min="1" max="23" value="23" aria-label="Walk along the line">
+        <div class="rail"><input type="range" id="step" min="1" max="23" value="23" aria-label="Walk along the line"></div>
       </div>
     </div>
   </section>
@@ -405,6 +411,29 @@ const slideTo = target => {
   }
   sliding = requestAnimationFrame(tick)
 }
+// Sideways drags move the range, vertical ones scroll the page. On its own, a range on iOS moves only by its thumb and blocks scrolling there.
+const drag = (element, range, move, tap) => {
+  let from, dragging
+  element.addEventListener("pointerdown", event => { from = event; dragging = false; element.setPointerCapture(event.pointerId) })
+  element.addEventListener("pointermove", event => {
+    if (!from) return
+    const x = Math.abs(event.clientX - from.clientX), y = Math.abs(event.clientY - from.clientY)
+    if (dragging ||= x > 3 && x > y) move(event)
+  })
+  for (const end of ["pointerup", "pointercancel"]) element.addEventListener(end, () => from = null)
+  element.addEventListener("click", event => {
+    if (!dragging) tap?.(event)   // iOS also sends a click after a short drag
+    if (event.pointerType === "mouse") range.focus({ preventScroll: true, focusVisible: false })
+  })
+}
+let grip   // from the pointer to the line
+const grab = by("grab")
+grab.addEventListener("pointerdown", event => grip = grab.getBoundingClientRect().left + 22 - event.clientX)
+drag(grab, split, event => {
+  const box = stage.getBoundingClientRect()
+  cancelAnimationFrame(sliding)
+  setSplit(Math.min(Math.max((event.clientX + grip - box.left - 16) / (box.width - 32) * 100, 0), 100))
+})
 split.addEventListener("input", () => { cancelAnimationFrame(sliding); setSplit(split.value) })
 document.querySelectorAll("[data-split]").forEach(button => button.addEventListener("click", () => slideTo(+button.dataset.split)))
 code.addEventListener("focus", () => slideTo(100))   // the caret must not hide under the copy
@@ -450,15 +479,30 @@ const show = n => {
   by("note").textContent = note
   step.setAttribute("aria-valuetext", note)
 }
+// A new note stays long enough to read it.
+const play = by("play")
 let walking
-const stop = () => clearInterval(walking)
+const stop = () => { clearTimeout(walking); walking = 0; play.textContent = "Play" }
+const walk = n => {
+  show(n)
+  if (n === 23) return stop()
+  play.textContent = "Pause"
+  walking = setTimeout(walk, notes[n] ? 700 + 22 * notes[n].length : 400, n + 1)
+}
+play.addEventListener("click", () => walking ? stop() : walk(step.value % 23 || 1))
 step.addEventListener("input", () => { stop(); show(+step.value) })
+
+const goTo = event => {
+  const line = twins.querySelector(".line").getBoundingClientRect()
+  stop()
+  show(Math.min(Math.max(Math.ceil((event.clientX - line.left) / line.width * 23), 1), 23))
+}
+twins.querySelectorAll(".line, .rail").forEach(row => drag(row, step, goTo, goTo))
+
 if (!calm) new IntersectionObserver((entries, observer) => {
   if (!entries.some(entry => entry.isIntersecting)) return
   observer.disconnect()
-  let n = 1
-  show(n)
-  walking = setInterval(() => n < 23 ? show(++n) : stop(), 170)
+  if (!walking) walk(1)
 }, { threshold: 0.6 }).observe(twins)
 
 document.querySelectorAll(".use pre").forEach(pre => {
